@@ -26,17 +26,24 @@ beforeEach(() => {
   mock.method(pool, "query", async () => ({ rows: [{ is_future: false, total: 0 }] }));
 });
 
-function addReading(body, auth = `Bearer ${token}`) {
-  return fetch(url, {
-    method: "POST",
+function request(method, path, body, auth = `Bearer ${token}`) {
+  return fetch(url + path, {
+    method,
     headers: { "Content-Type": "application/json", Authorization: auth },
     body: JSON.stringify(body),
   });
 }
 
-test("adding a reading requires login", async () => {
-  const response = await addReading(reading, "");
-  assert.equal(response.status, 401);
+function addReading(body) {
+  return request("POST", "", body);
+}
+
+test("all readings routes require login", async () => {
+  for (const method of ["GET", "POST", "PUT", "DELETE"]) {
+    const path = method === "PUT" || method === "DELETE" ? "/1" : "";
+    const response = await request(method, path, undefined, "");
+    assert.equal(response.status, 401);
+  }
   assert.equal(pool.query.mock.callCount(), 0);
 });
 
@@ -47,7 +54,7 @@ test("saves 40 and 600 using the signed user ID, ignoring a supplied user_id", a
     const response = await addReading({ ...input, user_id: 99 });
     assert.equal(response.status, 201);
     assert.deepEqual((await response.json()).reading, { id: 1, ...input });
-    assert.deepEqual(pool.query.mock.calls[0].arguments[1], [7, input.reading_date]);
+    assert.deepEqual(pool.query.mock.calls[0].arguments[1], [7, input.reading_date, null]);
     assert.deepEqual(pool.query.mock.calls[1].arguments[1], [7, input.reading_date, input.time_slot, glucose_value]);
     pool.query.mock.resetCalls();
   }
@@ -91,4 +98,55 @@ test("a duplicate slot reports the slot name", async () => {
   const response = await addReading(reading);
   assert.equal(response.status, 409);
   assert.match((await response.json()).message, /After lunch/);
+});
+
+test("lists the signed-in user's readings with an optional date filter", async () => {
+  pool.query.mock.mockImplementation(async () => ({ rows: [reading] }));
+  const response = await request("GET", "?user_id=99");
+  assert.deepEqual(await response.json(), { readings: [reading] });
+  assert.deepEqual(pool.query.mock.calls[0].arguments[1], [7, null]);
+
+  await request("GET", "?date=2026-01-10");
+  assert.deepEqual(pool.query.mock.calls[1].arguments[1], [7, "2026-01-10"]);
+  assert.equal((await request("GET", "?date=abc")).status, 400);
+});
+
+test("reading IDs and edit values are validated before querying", async () => {
+  for (const id of ["0", "-1", "abc", "2147483648"]) {
+    assert.equal((await request("GET", "/" + id)).status, 400);
+  }
+  const response = await request("PUT", "/3", { ...reading, glucose_value: 601 });
+  assert.equal(response.status, 400);
+  assert.equal(pool.query.mock.callCount(), 0);
+});
+
+test("editing excludes the current reading from the limit and uses the signed user ID", async () => {
+  pool.query.mock.mockImplementationOnce(async () => ({ rows: [{ total: 3, is_future: false }] }));
+  pool.query.mock.mockImplementationOnce(async () => ({ rows: [{ id: 3, ...reading }] }), 1);
+  const response = await request("PUT", "/3", { ...reading, user_id: 99 });
+  assert.equal(response.status, 200);
+  assert.deepEqual((await response.json()).reading, { id: 3, ...reading });
+  assert.deepEqual(pool.query.mock.calls[0].arguments[1], [7, reading.reading_date, "3"]);
+  assert.deepEqual(pool.query.mock.calls[1].arguments[1], [reading.reading_date, reading.time_slot, 120, 7, "3"]);
+});
+
+test("get, edit and delete return 404 when no reading belongs to this user", async () => {
+  pool.query.mock.mockImplementation(async sql => {
+    if (sql.includes("COUNT")) return { rows: [{ total: 0, is_future: false }] };
+    return { rows: [], rowCount: 0 };
+  });
+  for (const method of ["GET", "PUT", "DELETE"]) {
+    const response = await request(method, "/5", method === "PUT" ? reading : undefined);
+    assert.equal(response.status, 404);
+  }
+});
+
+test("get and delete use both the signed user ID and reading ID", async () => {
+  pool.query.mock.mockImplementation(async () => ({ rows: [{ id: 3, ...reading }], rowCount: 1 }));
+  const response = await request("GET", "/3");
+  assert.deepEqual((await response.json()).reading, { id: 3, ...reading });
+  assert.equal((await request("DELETE", "/3")).status, 200);
+  for (const call of pool.query.mock.calls) {
+    assert.deepEqual(call.arguments[1], [7, "3"]);
+  }
 });
