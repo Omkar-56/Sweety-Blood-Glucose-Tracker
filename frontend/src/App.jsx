@@ -1,4 +1,6 @@
-import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, LogOut } from "lucide-react";
+import AuthForm from "./AuthForm";
 import ReadingPreview from "./ReadingPreview";
 
 function Logo() {
@@ -10,49 +12,67 @@ function Logo() {
   );
 }
 
-function AccessPreview({ title }) {
+function Home({ loggedIn }) {
   return (
-    <main className="access-page">
-      <section className="access-card">
-        <Logo />
-        <h1>{title} is coming soon.</h1>
-        <p>Account access isn’t part of this preview yet. You can head back to Sweety’s home page anytime.</p>
-        <a className="access-home" href="/">Back to Sweety</a>
-      </section>
-    </main>
+    <section className="hero-copy">
+      <h1>Your numbers,<br />in a <em>kinder light.</em></h1>
+      <p className="hero-description">
+        A gentle place to log daily blood sugar readings, notice your patterns,
+        and follow your progress — day by day, month by month.
+      </p>
+      {!loggedIn && (
+        <div className="hero-actions">
+          <a className="cta-primary" href="/signup">
+            Get Started <ArrowRight size={18} strokeWidth={2.2} />
+          </a>
+          <a className="cta-secondary" href="/login">Log In <ArrowUpRight size={16} /></a>
+        </div>
+      )}
+      <div className="hero-footnote">
+        <span className="footnote-icon"><Check size={13} strokeWidth={2.7} /></span>
+        {loggedIn ? "You’re logged in to Sweety." : "Made for real life, one reading at a time"}
+      </div>
+    </section>
   );
 }
 
 export default function App() {
-  const path = window.location.pathname;
-  if (path === "/login") return <AccessPreview title="Log in" />;
-  if (path === "/signup") return <AccessPreview title="Sign up" />;
+  const path = window.location.pathname.replace(/\/$/, "");
+  const isAuthPage = path === "/login" || path === "/signup";
+  const [loggedIn, setLoggedIn] = useState(false);
+
+  function logOut() {
+    sessionStorage.removeItem("token");
+    setLoggedIn(false);
+  }
+
+  useEffect(() => {
+    const token = sessionStorage.getItem("token");
+    if (!token || isAuthPage) return;
+
+    fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
+      .then(response => {
+        if (response.ok) setLoggedIn(true);
+        if (response.status === 401) logOut();
+      })
+      .catch(() => setLoggedIn(false));
+  }, [isAuthPage]);
 
   return (
-    <main className="sweety-page">
+    <main className={isAuthPage ? "sweety-page auth-page" : "sweety-page"}>
       <header className="site-header">
         <Logo />
-        <a className="header-login" href="/login">Log In <ArrowUpRight size={15} /></a>
+        {isAuthPage ? (
+          <a className="header-login" href="/"><ArrowLeft size={16} /> Back to home</a>
+        ) : loggedIn ? (
+          <button className="header-login" onClick={logOut}>Log Out <LogOut size={16} /></button>
+        ) : (
+          <a className="header-login" href="/login">Log In <ArrowUpRight size={15} /></a>
+        )}
       </header>
 
       <div className="hero-layout">
-        <section className="hero-copy">
-          <h1>Your numbers,<br />in a <em>kinder light.</em></h1>
-          <p className="hero-description">
-            A gentle place to log daily blood sugar readings, notice your patterns,
-            and follow your progress — day by day, month by month.
-          </p>
-          <div className="hero-actions">
-            <a className="cta-primary" href="/signup">
-              Get Started <ArrowRight size={18} strokeWidth={2.2} />
-            </a>
-            <a className="cta-secondary" href="/login">Log In <ArrowUpRight size={16} /></a>
-          </div>
-          <div className="hero-footnote">
-            <span className="footnote-icon"><Check size={13} strokeWidth={2.7} /></span>
-            Made for real life, one reading at a time
-          </div>
-        </section>
+        {isAuthPage ? <AuthForm isSignup={path === "/signup"} /> : <Home loggedIn={loggedIn} />}
         <ReadingPreview />
       </div>
     </main>

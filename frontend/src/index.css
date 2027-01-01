@@ -7,8 +7,6 @@
   --cream: oklch(98.4% .015 102);
   --blush: oklch(77% .12 19);
   --line: rgb(23 83 58 / 15%);
-  --card-shadow: 0 30px 90px -38px oklch(35% .09 156 / .33),
-                 0 4px 16px -8px oklch(35% .09 156 / .17);
   --font-display: "Fraunces", Georgia, serif;
   --arrival: cubic-bezier(.2, .8, .2, 1);
 }
@@ -94,7 +92,7 @@ body {
   font-size: clamp(3.65rem, 6.25vw, 6.05rem);
   line-height: 0.99;
 }
-.hero-copy h1 em { color: var(--leaf); }
+.hero-copy h1 em, .auth-panel h1 em { color: var(--leaf); }
 .hero-description {
   color: oklch(0.45 0.035 158);
   text-wrap: pretty;
@@ -132,7 +130,8 @@ body {
   padding: 0.88rem 1.1rem;
 }
 .cta-secondary:hover { background: oklch(1 0 0 / 0.66); }
-a:focus-visible { outline: 3px solid oklch(58% .09 153); outline-offset: 4px; }
+button { cursor: pointer; }
+a:focus-visible, button:focus-visible { outline: 3px solid oklch(58% .09 153); outline-offset: 4px; }
 .hero-footnote {
   color: oklch(0.53 0.035 156);
   align-items: center;
@@ -333,47 +332,58 @@ a:focus-visible { outline: 3px solid oklch(58% .09 153); outline-offset: 4px; }
 .reading-value { min-width: 2.4rem; text-align: right; font-size: 0.78rem; font-variant-numeric: tabular-nums; }
 .preview-footnote { text-align: right; padding-top: 0.75rem; font-size: 0.64rem; }
 
-/* Account placeholders */
-.access-page {
-  background: linear-gradient(140deg, var(--cream), oklch(95% .038 148));
-  place-items: center;
-  min-height: 100svh;
-  padding: 1.5rem;
-  display: grid;
+/* Login and signup */
+.auth-panel {
+  width: min(100%, 450px);
+  color: oklch(0.43 0.035 158);
+  text-wrap: pretty;
 }
-.access-card {
-  width: min(100%, 430px);
-  box-shadow: var(--card-shadow);
-  text-align: center;
-  background: oklch(0.999 0.004 98);
-  border: 1px solid oklch(0.95 0.016 104);
-  border-radius: 1.6rem;
-  padding: clamp(1.8rem, 6vw, 3rem);
+.auth-panel h1 {
+  font: 400 clamp(2.75rem, 4.8vw, 4.25rem)/1.06 var(--font-display);
+  color: var(--ink);
+  letter-spacing: -0.06em;
+  margin-bottom: 0.8rem;
 }
-.access-card .brand-mark { width: 3.25rem; height: 3.25rem; }
-.access-card h1 {
-  font-family: var(--font-display);
-  letter-spacing: -0.05em;
-  margin: 1.5rem 0 0.65rem;
-  font-size: clamp(2.4rem, 9vw, 3.25rem);
-  line-height: 1.05;
+.auth-panel form { display: grid; gap: 1.15rem; margin: 2rem 0 1.3rem; }
+.auth-panel label {
+  display: block;
+  color: var(--ink);
+  margin-bottom: 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 600;
 }
-.access-card p { color: oklch(0.48 0.034 157); font-size: 0.96rem; line-height: 1.7; }
-.access-home {
-  background: var(--primary);
-  min-height: 3rem;
-  color: var(--cream);
-  border-radius: 99px;
-  justify-content: center;
+.auth-field {
+  display: flex;
   align-items: center;
-  gap: 0.55rem;
-  margin-top: 1.6rem;
-  padding: 0.7rem 1.15rem;
-  font-size: 0.87rem;
-  font-weight: 650;
-  display: inline-flex;
+  gap: 0.8rem;
+  padding-left: 1rem;
+  color: var(--leaf);
+  background: rgb(255 255 255 / 55%);
+  border: 1px solid rgb(23 83 58 / 25%);
+  border-radius: 1rem;
+  transition: border-color 160ms, box-shadow 160ms;
 }
-.access-home:hover { background: oklch(0.39 0.08 157); }
+.auth-field:focus-within {
+  border-color: var(--leaf);
+  box-shadow: 0 0 0 3px rgb(23 83 58 / 10%);
+}
+.auth-field input {
+  min-width: 0;
+  flex: 1;
+  height: 3.3rem;
+  color: var(--ink);
+  outline: none;
+}
+.auth-field input::placeholder { color: oklch(0.51 0.025 155); }
+.auth-field input:last-child { padding-right: 1rem; }
+.auth-field button { display: grid; place-items: center; width: 3rem; height: 2.75rem; border-radius: 1rem; }
+.auth-field button:hover { color: var(--ink); }
+.auth-panel .cta-primary { margin-top: 0.4rem; }
+.auth-panel .cta-primary:disabled { opacity: 0.75; cursor: wait; }
+.auth-error { color: #a03437; font-size: 0.9rem; }
+.auth-switch { text-align: center; font-size: 0.9rem; }
+.auth-switch a { color: var(--primary); font-weight: 700; text-underline-offset: 3px; }
+.auth-switch a:hover { text-decoration: underline; }
 
 /* Motion */
 @keyframes arrive {
@@ -400,7 +410,7 @@ a:focus-visible { outline: 3px solid oklch(58% .09 153); outline-offset: 4px; }
 .chart-days span { transition: background-color 150ms, color 150ms; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-copy > *, .reading-row {
+  .hero-copy > *, .reading-row, .auth-panel {
     animation: arrive 550ms var(--arrival) backwards;
   }
   .hero-description { animation-delay: 80ms; }
@@ -436,9 +446,9 @@ a:focus-visible { outline: 3px solid oklch(58% .09 153); outline-offset: 4px; }
   .chart-wrap:is(:hover, :focus-within) .chart-marker { transition-delay: 0s; }
   .reading-value { animation: show-value 180ms ease-out; }
 
-  .sweety-page a svg { transition: transform 200ms ease-out; }
+  .sweety-page a svg, .cta-primary svg { transition: transform 200ms ease-out; }
   .cta-primary:is(:hover, :focus-visible) svg { transform: translateX(4px); }
-  :is(.header-login, .cta-secondary):is(:hover, :focus-visible) svg { transform: translate(2px, -2px); }
+  :is(a.header-login[href="/login"], .cta-secondary):is(:hover, :focus-visible) svg { transform: translate(2px, -2px); }
   .hero-actions a:active { transform: scale(0.97); }
 }
 
@@ -450,7 +460,11 @@ a:focus-visible { outline: 3px solid oklch(58% .09 153); outline-offset: 4px; }
 }
 
 @media (width <= 820px) {
+  .auth-page .visual-stage { display: none; }
+  .auth-panel { margin-inline: auto; }
   .sweety-page::before { inset: auto -4rem 0 -9rem; height: 720px; mask-image: none; }
+  .auth-page::before { height: 40%; opacity: 0.6; mask-image: linear-gradient(transparent, black 75%); }
+  .auth-page .hero-layout { padding-top: clamp(1.5rem, 23svh - 8rem, 9rem); }
   .site-header { min-height: 86px; }
   .hero-layout { grid-template-columns: 1fr; gap: 3rem; min-height: auto; padding-top: 2.8rem; padding-bottom: 4.6rem; }
   .hero-copy { max-width: 650px; padding: 0; }
@@ -460,6 +474,8 @@ a:focus-visible { outline: 3px solid oklch(58% .09 153); outline-offset: 4px; }
 }
 
 @media (width <= 560px) {
+  .auth-panel h1 { font-size: clamp(2.6rem, 12vw, 3.5rem); }
+  .auth-panel form { margin-top: 1.5rem; gap: 1rem; }
   .sweety-page { --page-gutter: 1.25rem; }
   .site-header { min-height: 76px; }
   .wordmark { gap: 0.48rem; font-size: 1.4rem; }
