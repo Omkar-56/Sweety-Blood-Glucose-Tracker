@@ -1,5 +1,6 @@
 import express from "express";
-import pool from "./db/db.js"
+import pool from "./db/db.js";
+import authRoutes from "./routes/auth.js";
 
 const app = express();
 
@@ -27,6 +28,8 @@ app.get("/test-db", async (req, res) => {
     });
   }
 });
+
+app.use("/api", authRoutes)
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
