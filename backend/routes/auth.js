@@ -2,6 +2,7 @@ import express from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import pool from "../db/db.js";
+import verifyToken from "../middleware/verifyToken.js";
 
 const router = express.Router()
 
@@ -149,6 +150,10 @@ router.post("/auth/login", async (req, res) => {
       message: "Internal server error",
     });
   }
+});
+
+router.get("/auth/me", verifyToken, (req, res) => {
+  res.json({ userId: req.userId });
 });
 
 export default router;
