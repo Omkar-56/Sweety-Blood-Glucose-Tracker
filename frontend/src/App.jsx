@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Check, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import ReadingPreview from "./ReadingPreview";
 
 function Logo() {
@@ -43,10 +43,6 @@ export default function App() {
 
       <div className="hero-layout">
         <section className="hero-copy">
-          <div className="eyebrow-pill">
-            <span className="eyebrow-sparkle"><Sparkles size={14} /></span>
-            A softer way to stay in the know
-          </div>
           <h1>Your numbers,<br />in a <em>kinder light.</em></h1>
           <p className="hero-description">
             A gentle place to log daily blood sugar readings, notice your patterns,

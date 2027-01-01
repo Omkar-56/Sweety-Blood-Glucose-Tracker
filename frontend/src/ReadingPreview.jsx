@@ -1,38 +1,79 @@
+import { useState } from "react";
 import { Check, Sparkles } from "lucide-react";
 
-const sampleReadings = [
-  { label: "Before breakfast", time: "8:10 am", value: 104 },
-  { label: "After breakfast", time: "10:35 am", value: 128 },
-];
+const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const today = new Date().getDay();
+const todayIndex = 6;
 
-function WeekChart() {
-  // The same curve draws the trend line and the shaded area below it.
-  const curve = "M0 92C27 82 37 92 64 79S102 88 126 71 163 75 188 63s41 13 66 1 43-21 65-10 38 3 58-10 41 13 63-4";
+// Before and after breakfast, starting six days ago and ending today.
+const week = [
+  [92, 108], [99, 125], [94, 116], [106, 132],
+  [96, 124], [110, 140], [104, 128],
+].map(([before, after], index) => {
+  const name = weekdays[(today - todayIndex + index + 7) % 7];
+  const average = (before + after) / 2;
+  // Seven equal columns, with the sample chart scaled from 90 to 140 mg/dL.
+  return { name, before, after, average, x: index * 10 + 5, y: (140 - average) * 2 };
+});
+
+// Connect each pair of daily averages with a smooth curve.
+let curve = `M5 ${week[0].y}`;
+for (let i = 1; i < week.length; i++) {
+  const { x, y } = week[i];
+  const middle = x - 5;
+  curve += ` C${middle} ${week[i - 1].y} ${middle} ${y} ${x} ${y}`;
+}
+
+function WeekChart({ selected, onSelect }) {
+  const day = week[selected];
 
   return (
     <div className="chart-wrap">
-      <div className="chart-caption"><span>Daily reading trend</span><span>Past week</span></div>
-      <div className="chart-grid" aria-hidden="true"><i /><i /><i /></div>
-      <svg className="week-chart" viewBox="0 0 440 150" preserveAspectRatio="none"
-        role="img" aria-label="An illustrative seven-day glucose trend chart">
-        <defs>
-          <linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--leaf)" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="var(--leaf)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path d={curve + "v110H0Z"} fill="url(#chart-fill)" />
-        <path className="chart-line" d={curve} />
-        <circle className="chart-point" cx="440" cy="50" r="5" />
-      </svg>
-      <div className="chart-days" aria-hidden="true">
-        {Array.from("MTWTFSS", (day, index) => <span key={index}>{day}</span>)}
+      <div className="chart-caption">
+        <span>Daily average</span>
+        <strong>{day.average} mg/dL</strong>
+      </div>
+      <div className="chart-plot">
+        <div className="chart-grid" aria-hidden="true"><i /><i /><i /></div>
+        <svg className="week-chart" viewBox="0 0 70 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--leaf)" stopOpacity="0.2" />
+              <stop offset="100%" stopColor="var(--leaf)" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d={curve + " V100 H5 Z"} fill="url(#chart-fill)" />
+          <path className="chart-line" d={curve} />
+        </svg>
+        <div className="chart-marker" aria-hidden="true"
+          style={{ left: `${day.x / 70 * 100}%`, top: `${day.y}%` }}>
+          <span key={selected} />
+        </div>
+      </div>
+      <div className="chart-days" role="radiogroup" aria-label="Explore sample readings by day">
+        {week.map(({ name, average, before, after }, index) => (
+          <label key={name} onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") onSelect(index);
+          }}>
+            <input type="radio" className="sr-only" name="preview-day"
+              aria-label={`${name}, average ${average} mg/dL, ${before} before breakfast and ${after} after`}
+              checked={selected === index} onChange={() => onSelect(index)} />
+            <span>{name.slice(0, 3)}</span>
+          </label>
+        ))}
       </div>
     </div>
   );
 }
 
 export default function ReadingPreview() {
+  const [selected, setSelected] = useState(todayIndex);
+  const day = week[selected];
+  const readings = [
+    { label: "Before breakfast", time: "8:10 am", value: day.before },
+    { label: "After breakfast", time: "10:35 am", value: day.after },
+  ];
+
   return (
     <div className="visual-stage">
       <div className="visual-orbit visual-orbit--one" aria-hidden="true" />
@@ -59,18 +100,18 @@ export default function ReadingPreview() {
           <div className="week-chip"><span>7</span><small>days</small></div>
         </div>
 
-        <WeekChart />
+        <WeekChart selected={selected} onSelect={setSelected} />
 
         <div className="readings-heading">
-          <strong>Today’s readings</strong><span>Up to 4 a day</span>
+          <strong>{selected === todayIndex ? "Today" : day.name}’s readings</strong><span>Up to 4 a day</span>
         </div>
         <div className="reading-list">
-          {sampleReadings.map(({ label, time, value }) => (
+          {readings.map(({ label, time, value }) => (
             <div className="reading-row" key={label}>
               <span className="reading-dot" />
               <span className="reading-label">{label}</span>
               <span className="reading-time">{time}</span>
-              <strong className="reading-value">{value}</strong>
+              <strong className="reading-value" key={selected}>{value}</strong>
             </div>
           ))}
         </div>
