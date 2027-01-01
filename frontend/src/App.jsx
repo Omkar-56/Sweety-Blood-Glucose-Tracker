@@ -30,15 +30,9 @@ export default function App() {
 
   return (
     <main className="sweety-page">
-      <div className="page-wash" aria-hidden="true" />
       <header className="site-header">
         <Logo />
-        <div className="header-right">
-          <span className="header-note">
-            <span className="header-note-dot" /> A gentler kind of tracking
-          </span>
-          <a className="header-login" href="/login">Log In <ArrowUpRight size={15} /></a>
-        </div>
+        <a className="header-login" href="/login">Log In <ArrowUpRight size={15} /></a>
       </header>
 
       <div className="hero-layout">
@@ -61,8 +55,6 @@ export default function App() {
         </section>
         <ReadingPreview />
       </div>
-
-      <div className="page-stamp" aria-hidden="true">A LITTLE MORE EASE, EVERY DAY <span>✳</span></div>
     </main>
   );
 }

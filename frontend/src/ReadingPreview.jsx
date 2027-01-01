@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Sparkles } from "lucide-react";
+import lens from "./lens.png?inline";
 
 const weekdays = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const today = new Date().getDay();
@@ -66,6 +66,13 @@ function WeekChart({ selected, onSelect }) {
   );
 }
 
+// Move the reflection without re-rendering the chart on every mouse movement.
+function moveReflection(event) {
+  const card = event.currentTarget;
+  const { left, top } = card.getBoundingClientRect();
+  card.style.setProperty("--light", `${event.clientX - left}px ${event.clientY - top}px`);
+}
+
 export default function ReadingPreview() {
   const [selected, setSelected] = useState(todayIndex);
   const day = week[selected];
@@ -76,15 +83,18 @@ export default function ReadingPreview() {
 
   return (
     <div className="visual-stage">
-      <div className="visual-orbit visual-orbit--one" aria-hidden="true" />
-      <div className="visual-orbit visual-orbit--two" aria-hidden="true" />
+      {/* The lens map's red and green channels shift background pixels horizontally
+          and vertically, with a stronger bend near the rounded rim. */}
+      <svg className="absolute" width="0" height="0" aria-hidden="true">
+        <filter id="glass-lens" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feImage href={lens} preserveAspectRatio="none" result="edges" />
+          <feDisplacementMap in="SourceGraphic" in2="edges" scale="255" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </svg>
 
-      <div className="floating-note floating-note--top">
-        <span className="note-icon"><Sparkles size={16} /></span>
-        <span><strong>One day at a time</strong><small>Little steps count, too</small></span>
-      </div>
-
-      <section className="preview-card" aria-label="Sample weekly and daily readings">
+      <section className="preview-card" aria-label="Sample weekly and daily readings"
+        onMouseMove={moveReflection}
+        onMouseLeave={event => event.currentTarget.style.removeProperty("--light")}>
         <div className="preview-topline">
           <div className="preview-brand">
             <img className="brand-mark" src="/sweety.svg" alt="" />
@@ -117,11 +127,6 @@ export default function ReadingPreview() {
         </div>
         <div className="preview-footnote">Sample values shown for illustration</div>
       </section>
-
-      <div className="floating-note floating-note--bottom">
-        <span className="note-check"><Check size={15} strokeWidth={2.6} /></span>
-        <span><strong>Your progress, over time</strong><small>Daily and monthly views</small></span>
-      </div>
     </div>
   );
 }

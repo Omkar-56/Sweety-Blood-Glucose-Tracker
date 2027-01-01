@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+  <!-- Feral UI Waves / Matcha hills, reshaped to rise behind the preview. -->
+  <defs>
+    <linearGradient id="bamboo" x1=".15" y1=".2" x2=".95" y2=".5">
+      <stop stop-color="#f9facd"/>
+      <stop offset=".55" stop-color="#dce9a8"/>
+      <stop offset="1" stop-color="#fffad9"/>
+    </linearGradient>
+    <linearGradient id="mint" x1=".1" y1=".15" x2=".89" y2=".45">
+      <stop stop-color="#d2ee98"/>
+      <stop offset=".5" stop-color="#9ad5a2"/>
+      <stop offset="1" stop-color="#edffbf"/>
+    </linearGradient>
+    <linearGradient id="moss" x1=".25" y1="0" x2=".75" y2=".65">
+      <stop stop-color="#dbffbc"/>
+      <stop offset=".6" stop-color="#69b58a"/>
+      <stop offset="1" stop-color="#b5fbd8"/>
+    </linearGradient>
+    <radialGradient id="tea" cx="1" cy=".18" r=".89">
+      <stop stop-color="#28664d"/>
+      <stop offset=".54" stop-color="#50ba96"/>
+      <stop offset="1" stop-color="#bce8bd"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#bamboo)" d="M0 840 C230 720 90 240 450 180 S810 220 1000 0 V1000 H0Z"/>
+  <path fill="url(#mint)" d="M0 980 C305 726 68 257 559 292 Q911 328 1000 100 V1000 H0Z"/>
+  <path fill="url(#moss)" d="M0 1000 C319 877 86 427 523 470 S861 278 1000 174 V1000Z"/>
+  <path fill="url(#tea)" d="M82 1000 C302 653 636 955 756 607 Q835 378 1000 367 V1000Z"/>
+</svg>
