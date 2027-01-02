@@ -31,6 +31,24 @@ function getDateRange(type, date) {
   }
 }
 
+function average(values) {
+  if (!values.length) return null;
+  const sum = values.reduce((total, value) => total + value, 0);
+  return Math.round(sum * 10 / values.length) / 10;
+}
+
+function monthlyTrend(rows, endDate) {
+  // Both monthly periods start on day 1. Keep unlogged days in the chart as gaps.
+  const dayCount = Number(endDate.slice(-2));
+  const days = Array.from({ length: dayCount }, (_, i) => ({ day: i + 1, slots: {} }));
+
+  for (const row of rows) {
+    const day = Number(row.reading_date.slice(-2));
+    days[day - 1].slots[row.time_slot] = row.glucose_value;
+  }
+  return days.map(day => ({ ...day, average: average(Object.values(day.slots)) }));
+}
+
 router.get("/:type", verifyToken, async (req, res) => {
   const { type } = req.params;
   const { date } = req.query;
@@ -63,7 +81,6 @@ router.get("/:type", verifyToken, async (req, res) => {
 
     const values = result.rows.map(row => row.glucose_value);
     const count = values.length;
-    const sum = values.reduce((total, value) => total + value, 0);
 
     const report = {
       start_date: range.start,
@@ -71,10 +88,11 @@ router.get("/:type", verifyToken, async (req, res) => {
       count,
       highest: count ? Math.max(...values) : null,
       lowest: count ? Math.min(...values) : null,
-      average: count ? Math.round(sum * 10 / count) / 10 : null,
+      average: average(values),
     };
 
     if (type === "daily") report.readings = result.rows;
+    else report.trend = count ? monthlyTrend(result.rows, range.end) : [];
     if (!count) report.message = "No readings recorded for this period.";
 
     res.json(report);

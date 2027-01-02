@@ -62,8 +62,37 @@ test("month-to-date ends on the selected day and monthly covers the previous mon
     const response = await getReport(path);
     assert.equal(response.status, 200);
     assert.deepEqual(pool.query.mock.calls.at(-1).arguments[1], [7, start, end]);
-    assert.equal((await response.json()).readings, undefined);
+    const report = await response.json();
+    assert.equal(report.readings, undefined);
+    assert.deepEqual(report.trend, []);
   }
+});
+
+test("monthly trend groups slots, leaves gaps and includes leap day", async () => {
+  pool.query.mock.mockImplementationOnce(async () => ({ rows: [
+    { reading_date: "2024-02-01", time_slot: "morning_fasting", glucose_value: 95 },
+    { reading_date: "2024-02-01", time_slot: "after_breakfast", glucose_value: 121 },
+    { reading_date: "2024-02-01", time_slot: "after_lunch", glucose_value: 130 },
+    { reading_date: "2024-02-29", time_slot: "after_dinner", glucose_value: 150 },
+  ] }));
+  const response = await getReport("monthly?date=2024-03-10");
+  const report = await response.json();
+  assert.equal(report.trend.length, 29);
+  assert.deepEqual(report.trend[0], {
+    day: 1, average: 115.3, slots: { morning_fasting: 95, after_breakfast: 121, after_lunch: 130 },
+  });
+  assert.deepEqual(report.trend[1], { day: 2, average: null, slots: {} });
+  assert.deepEqual(report.trend[28], { day: 29, average: 150, slots: { after_dinner: 150 } });
+  assert.equal(report.average, 124);
+});
+
+test("month-to-date trend stops on the selected day", async () => {
+  pool.query.mock.mockImplementationOnce(async () => ({ rows: [
+    { reading_date: "2026-01-02", time_slot: "after_lunch", glucose_value: 122 },
+  ] }));
+  const response = await getReport("month-to-date?date=2026-01-03");
+  const report = await response.json();
+  assert.deepEqual(report.trend.map(day => day.average), [null, 122, null]);
 });
 
 test("an empty day returns no readings and no invented glucose values", async () => {
