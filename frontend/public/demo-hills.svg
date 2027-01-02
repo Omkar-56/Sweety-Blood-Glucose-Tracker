@@ -34,7 +34,9 @@
  <ellipse fill="url(#haze)" cx="552" cy="155" rx="130" ry="130"/>
 
  <rect x="-1200" width="2400" y="-280" height="1120" fill="url(#mist)"/>
+ <circle cx="526" cy="170" r="42" fill="#ffc487"/>
  <g opacity=".69">
+   <use href="#cloud" transform="translate(517 181)"/>
    <use href="#cloud" transform="translate(-17 210) scale(.7)"/>
    <use href="#cloud" transform="translate(563 185) scale(1.18)"/>
    <use href="#cloud" transform="translate(667 115)"/>
@@ -42,9 +44,9 @@
  </g>
  <path d="M-1200 571C-830 474-620 642-438 585S-167 475 0 280Q53 218 100 230T315 270Q525 298 600 195Q720 30 1200 240V840H-1200" fill="#f9e6a3"/>
  <path d="M-1200 530C-772 521-563 735-305 581S-92 210 0 224Q54 232 112 266T351 276Q526 224 600 245Q730 284 1200 280V840H-1200" fill="#cade97"/>
- <path d="M-1200 640C-660 438-535 694-285 582S-150 456 0 319Q80 246 185 301T403 296Q524 308 600 232Q755 77 1200 305V840H-1200" fill="#a6d796"/>
- <path d="M-1200 665C-958 669-650 500-487 583S-194 623-110 475S-74 276 0 284Q61 291 130 366L408 415Q502 337 600 307Q720 270 1200 413V840H-1200" fill="url(#hill)"/>
- <path d="M398 384Q516 303 600 322C730 357 880 500 1200 426V840H398" fill="#76bd79"/>
+ <path d="M-1200 640C-660 438-535 694-285 582S-150 456 0 319Q80 246 185 301C300 361 368 296 436 296Q536 296 600 232Q755 77 1200 305V840H-1200" fill="#a6d796"/>
+ <path d="M-1200 665C-958 669-650 500-487 583S-194 623-110 475S-74 276 0 284C126 298 167 450 337 399S502 337 600 307Q720 270 1200 413V840H-1200" fill="url(#hill)"/>
+ <path d="M230 476C354 456 471 293 600 322C730 357 880 500 1200 426V840H230" fill="#76bd79"/>
  <use href="#fir" transform="translate(33 340) scale(.93)"/>
  <use href="#fir" transform="translate(16 336) scale(.64)"/>
  <use href="#fir" transform="translate(564 363) scale(1.05)"/>

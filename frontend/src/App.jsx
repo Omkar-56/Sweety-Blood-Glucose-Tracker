@@ -6,13 +6,12 @@ import AuthForm from "./AuthForm";
 import Dashboard from "./Dashboard";
 import HeroVideo from "./HeroVideo";
 import Reports from "./Reports";
-import ReadingPreview from "./ReadingPreview";
 
 function Logo() {
   return (
     <a className="wordmark" href="/" aria-label="Sweety home">
       <img className="brand-mark" src="/sweety.svg" alt="" />
-      <span>Sweety<span className="wordmark-dot">.</span></span>
+      <span>Sweety</span>
     </a>
   );
 }
@@ -20,10 +19,10 @@ function Logo() {
 function Home({ loggedIn }) {
   return (
     <section className="hero-copy">
-      <h1>Your numbers,<br />in a <em>kinder light.</em></h1>
+      <h1>Track your<br /><span>blood sugar.</span></h1>
       <p className="hero-description">
-        A gentle place to log daily blood sugar readings, notice your patterns,
-        and follow your progress — day by day, month by month.
+        Log your fasting and after-meal readings. Check your daily average
+        and see how it changes over the month.
       </p>
       {loggedIn ? (
         <div className="hero-actions">
@@ -39,7 +38,7 @@ function Home({ loggedIn }) {
       )}
       <div className="hero-footnote">
         <span className="footnote-icon"><Check size={13} strokeWidth={2.7} /></span>
-        {loggedIn ? "You’re logged in to Sweety." : "Made for real life, one reading at a time"}
+        {loggedIn ? "You’re logged in to Sweety." : "Up to four readings a day"}
       </div>
     </section>
   );
@@ -124,7 +123,7 @@ export default function App() {
 
       <div className="hero-layout">
         {isAuthPage ? <AuthForm isSignup={path === "/signup"} /> : <Home loggedIn={loggedIn} />}
-        {isAuthPage ? <ReadingPreview /> : <HeroVideo />}
+        {isAuthPage ? <div className="auth-landscape" aria-hidden="true" /> : <HeroVideo />}
       </div>
     </main>
   );
