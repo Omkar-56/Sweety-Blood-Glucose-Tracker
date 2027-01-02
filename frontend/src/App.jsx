@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, LogOut } from "lucide-react";
 import AuthForm from "./AuthForm";
+import Dashboard from "./Dashboard";
 import ReadingPreview from "./ReadingPreview";
 
 function Logo() {
@@ -20,7 +21,11 @@ function Home({ loggedIn }) {
         A gentle place to log daily blood sugar readings, notice your patterns,
         and follow your progress — day by day, month by month.
       </p>
-      {!loggedIn && (
+      {loggedIn ? (
+        <div className="hero-actions">
+          <a className="cta-primary" href="/dashboard">My readings <ArrowRight size={18} /></a>
+        </div>
+      ) : (
         <div className="hero-actions">
           <a className="cta-primary" href="/signup">
             Get Started <ArrowRight size={18} strokeWidth={2.2} />
@@ -39,15 +44,21 @@ function Home({ loggedIn }) {
 export default function App() {
   const path = window.location.pathname.replace(/\/$/, "");
   const isAuthPage = path === "/login" || path === "/signup";
+  const isDashboard = path === "/dashboard";
   const [loggedIn, setLoggedIn] = useState(false);
 
   function logOut() {
     sessionStorage.removeItem("token");
-    setLoggedIn(false);
+    sessionStorage.removeItem("name");
+    window.location.replace("/");
   }
 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
+    if (isDashboard) {
+      if (!token) window.location.replace("/login");
+      return;
+    }
     if (!token || isAuthPage) return;
 
     fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
@@ -56,7 +67,24 @@ export default function App() {
         if (response.status === 401) logOut();
       })
       .catch(() => setLoggedIn(false));
-  }, [isAuthPage]);
+  }, [isAuthPage, isDashboard]);
+
+  if (isDashboard) {
+    if (!sessionStorage.getItem("token")) return null;
+    const name = sessionStorage.getItem("name");
+    return (
+      <main className="dashboard-page">
+        <header className="site-header">
+          <Logo />
+          <div className="dashboard-account">
+            {name && <span className="account-name"><b>{name[0]}</b><span>{name}</span></span>}
+            <button className="header-login" onClick={logOut}><LogOut size={17} /> Log out</button>
+          </div>
+        </header>
+        <Dashboard />
+      </main>
+    );
+  }
 
   return (
     <main className={isAuthPage ? "sweety-page auth-page" : "sweety-page"}>

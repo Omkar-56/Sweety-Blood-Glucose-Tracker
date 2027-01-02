@@ -5,7 +5,7 @@ export default function AuthForm({ isSignup }) {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const registered = new URLSearchParams(window.location.search).has("registered");
+  const params = new URLSearchParams(window.location.search);
   const action = isSignup ? "Sign Up" : "Log In";
   const pending = isSignup ? "Creating account…" : "Logging in…";
 
@@ -41,7 +41,8 @@ export default function AuthForm({ isSignup }) {
         window.location.replace("/login?registered");
       } else {
         sessionStorage.setItem("token", data.token);
-        window.location.replace("/");
+        sessionStorage.setItem("name", data.user.name);
+        window.location.replace("/dashboard");
       }
     } catch {
       setError("Couldn’t reach Sweety. Please try again in a moment.");
@@ -54,8 +55,10 @@ export default function AuthForm({ isSignup }) {
       <h1>{isSignup ? <>Join <em>Sweety.</em></> : <>Welcome <em>back.</em></>}</h1>
       {isSignup ? (
         <p>Create an account to start tracking your blood sugar.</p>
-      ) : registered ? (
+      ) : params.has("registered") ? (
         <p role="status">Account created! Log in to get started.</p>
+      ) : params.has("expired") ? (
+        <p role="status">Your session expired. Please log in again.</p>
       ) : (
         <p>Log in to your Sweety account.</p>
       )}
