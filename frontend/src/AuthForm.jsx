@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, UserRound } from "lucide-react";
+import api from "./api";
 
 export default function AuthForm({ isSignup }) {
   const [showPassword, setShowPassword] = useState(false);
@@ -24,17 +25,7 @@ export default function AuthForm({ isSignup }) {
     setError("");
     setLoading(true);
     try {
-      const response = await fetch(isSignup ? "/api/auth/register" : "/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(fields),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        setError(data.message || "Something went wrong. Please try again.");
-        setLoading(false);
-        return;
-      }
+      const { data } = await api.post(isSignup ? "/auth/register" : "/auth/login", fields);
 
       // Registration creates the account. Only login returns a token.
       if (isSignup) {
@@ -44,8 +35,8 @@ export default function AuthForm({ isSignup }) {
         sessionStorage.setItem("name", data.user.name);
         window.location.replace("/dashboard");
       }
-    } catch {
-      setError("Couldn’t reach Sweety. Please try again in a moment.");
+    } catch (error) {
+      setError(error.response?.data?.message || "Couldn’t reach Sweety. Please try again in a moment.");
       setLoading(false);
     }
   }

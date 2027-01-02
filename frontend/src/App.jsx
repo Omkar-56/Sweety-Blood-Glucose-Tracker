@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, LogOut } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChartColumn, Check, LogOut } from "lucide-react";
+import api, { clearSession } from "./api";
+import { dateKey } from "./readings";
 import AuthForm from "./AuthForm";
 import Dashboard from "./Dashboard";
+import Reports from "./Reports";
 import ReadingPreview from "./ReadingPreview";
 
 function Logo() {
@@ -44,44 +47,63 @@ function Home({ loggedIn }) {
 export default function App() {
   const path = window.location.pathname.replace(/\/$/, "");
   const isAuthPage = path === "/login" || path === "/signup";
-  const isDashboard = path === "/dashboard";
+  const isPrivate = path === "/dashboard" || path === "/reports";
   const [loggedIn, setLoggedIn] = useState(false);
+  const today = dateKey(new Date());
+  const [date, setDate] = useState(() => {
+    const day = new URLSearchParams(window.location.search).get("date");
+    if (day && day >= "0001-01-01" && day <= today && dateKey(new Date(day + "T12:00:00")) === day) {
+      return day;
+    }
+    return today;
+  });
+
+  function selectDate(day) {
+    setDate(day);
+    window.history.replaceState(null, "", day === today ? path : `${path}?date=${day}`);
+  }
 
   function logOut() {
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("name");
+    clearSession();
     window.location.replace("/");
   }
 
   useEffect(() => {
     const token = sessionStorage.getItem("token");
-    if (isDashboard) {
+    if (isPrivate) {
       if (!token) window.location.replace("/login");
       return;
     }
     if (!token || isAuthPage) return;
 
-    fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
-      .then(response => {
-        if (response.ok) setLoggedIn(true);
-        if (response.status === 401) logOut();
-      })
+    api.get("/auth/me")
+      .then(() => setLoggedIn(true))
       .catch(() => setLoggedIn(false));
-  }, [isAuthPage, isDashboard]);
+  }, [isAuthPage, isPrivate]);
 
-  if (isDashboard) {
+  if (isPrivate) {
     if (!sessionStorage.getItem("token")) return null;
     const name = sessionStorage.getItem("name");
+    const query = date === today ? "" : `?date=${date}`;
+    const Page = path === "/reports" ? Reports : Dashboard;
     return (
       <main className="dashboard-page">
         <header className="site-header">
           <Logo />
+          <nav className="journal-nav" aria-label="Main">
+            <a href={`/dashboard${query}`} aria-current={path === "/dashboard" ? "page" : undefined}>
+              <BookOpen size={17} /> Readings
+            </a>
+            <a href={`/reports${query}`} aria-current={path === "/reports" ? "page" : undefined}>
+              <ChartColumn size={17} /> Reports
+            </a>
+          </nav>
           <div className="dashboard-account">
             {name && <span className="account-name"><b>{name[0]}</b><span>{name}</span></span>}
-            <button className="header-login" onClick={logOut}><LogOut size={17} /> Log out</button>
+            <button className="header-login" aria-label="Log out" onClick={logOut}><LogOut size={17} /> <span>Log out</span></button>
           </div>
         </header>
-        <Dashboard />
+        <Page date={date} today={today} onDateChange={selectDate} />
       </main>
     );
   }

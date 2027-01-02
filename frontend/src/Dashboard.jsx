@@ -1,60 +1,47 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Coffee, MoonStar, Pencil, Plus, Soup, Sunrise, Trash2 } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
+import api from "./api";
+import { dateKey, shiftDay, slots } from "./readings";
 import ReadingDialog from "./ReadingDialog";
 import "./dashboard.css";
 
-const slots = [
-  { id: "morning_fasting", label: "Morning (fasting)", icon: Sunrise },
-  { id: "after_breakfast", label: "After breakfast", icon: Coffee },
-  { id: "after_lunch", label: "After lunch", icon: Soup },
-  { id: "after_dinner", label: "After dinner", icon: MoonStar },
-];
-
-// Keep calendar dates in the same YYYY-MM-DD format as the API.
-function dateKey(date) {
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${String(date.getFullYear()).padStart(4, "0")}-${month}-${day}`;
-}
-
-async function readingsApi(method, id, body, signal) {
-  const response = await fetch(id ? `/api/readings/${id}` : "/api/readings", {
-    method,
-    signal,
-    headers: {
-      Authorization: `Bearer ${sessionStorage.getItem("token")}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(body),
-  });
-
-  if (response.status === 401) {
-    sessionStorage.removeItem("token");
-    sessionStorage.removeItem("name");
-    window.location.replace("/login?expired");
-    throw new Error("Please log in again.");
-  }
-  const data = await response.json().catch(() => null);
-  if (!response.ok || !data) {
-    throw new Error(data?.message || "Couldn’t reach Sweety. Please try again.");
-  }
-  return data;
-}
-
 function Calendar({ date, today, readings, month, setMonth, onSelect }) {
+  const [expanded, setExpanded] = useState(false);
+  const panel = useRef(null);
+  const label = month.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   const year = month.getFullYear();
   const index = month.getMonth();
   const days = new Date(year, index + 1, 0).getDate();
   const recorded = new Set(readings.map(row => row.reading_date));
 
+  useEffect(() => {
+    if (expanded && window.matchMedia("(width < 870px)").matches) {
+      panel.current.scrollIntoView({ block: "nearest" });
+    }
+  }, [expanded]);
+
+  function changeMonth(step) {
+    setMonth(new Date(year, index + step, 1));
+    setExpanded(true);
+  }
+
+  function chooseDay(day) {
+    setExpanded(false);
+    onSelect(day);
+  }
+
   return (
-    <section className="month-panel" aria-label="Reading calendar">
+    <section ref={panel} className={`month-panel${expanded ? " expanded" : ""}`} aria-label="Reading calendar">
       <div className="month-heading">
-        <h2 aria-live="polite">{month.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</h2>
-        <button aria-label="Previous month" onClick={() => setMonth(new Date(year, index - 1, 1))}>
+        <h2 aria-live="polite">{label}</h2>
+        <button className="calendar-toggle" aria-label={expanded ? "Hide calendar" : "Show calendar"}
+          aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+          <ChevronDown size={17} />
+        </button>
+        <button aria-label="Previous month" onClick={() => changeMonth(-1)}>
           <ChevronLeft size={19} />
         </button>
-        <button aria-label="Next month" onClick={() => setMonth(new Date(year, index + 1, 1))}
+        <button aria-label="Next month" onClick={() => changeMonth(1)}
           disabled={dateKey(new Date(year, index + 1, 1)) > today}>
           <ChevronRight size={19} />
         </button>
@@ -68,7 +55,7 @@ function Calendar({ date, today, readings, month, setMonth, onSelect }) {
             <button key={key} style={i === 0 ? { gridColumnStart: month.getDay() + 1 } : undefined}
               disabled={key > today} aria-pressed={key === date} aria-current={key === today ? "date" : undefined}
               aria-label={day.toDateString() + (recorded.has(key) ? ", has readings" : "")}
-              onClick={() => onSelect(key)}>
+              onClick={() => chooseDay(key)}>
               {i + 1}
               {recorded.has(key) && <i />}
             </button>
@@ -77,17 +64,15 @@ function Calendar({ date, today, readings, month, setMonth, onSelect }) {
       </div>
       <div className="calendar-key">
         <span><i /> Has readings</span>
-        <button onClick={() => onSelect(today)}>Today</button>
+        <button onClick={() => chooseDay(today)}>Today</button>
       </div>
     </section>
   );
 }
 
-export default function Dashboard() {
-  const today = dateKey(new Date());
+export default function Dashboard({ date, today, onDateChange }) {
   const journal = useRef(null);
-  const [date, setDate] = useState(today);
-  const [month, setMonth] = useState(() => new Date(today.slice(0, 7) + "-01T12:00:00"));
+  const [month, setMonth] = useState(() => new Date(date.slice(0, 7) + "-01T12:00:00"));
   const [readings, setReadings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -98,7 +83,7 @@ export default function Dashboard() {
     setLoading(true);
     setError("");
     try {
-      const data = await readingsApi("GET", null, undefined, signal);
+      const { data } = await api.get("/readings", { signal });
       setReadings(data.readings);
     } catch {
       if (!signal?.aborted) setError("We couldn’t load your readings.");
@@ -125,20 +110,15 @@ export default function Dashboard() {
   const nextSlot = slots.find(slot => !daily.some(row => row.time_slot === slot.id));
 
   function selectDate(newDate) {
-    setDate(newDate);
+    onDateChange(newDate);
     setMonth(new Date(newDate.slice(0, 7) + "-01T12:00:00"));
     if (journal.current.getBoundingClientRect().top < 0) journal.current.scrollIntoView();
   }
 
-  function changeDay(step) {
-    const day = new Date(selectedDay);
-    day.setDate(day.getDate() + step);
-    selectDate(dateKey(day));
-  }
-
   async function saveReading(fields) {
     const { method, reading } = dialog;
-    const data = await readingsApi(method, reading?.id, fields);
+    const url = reading ? `/readings/${reading.id}` : "/readings";
+    const { data } = await api({ method, url, data: fields });
     const remaining = readings.filter(row => row.id !== reading?.id);
     if (method === "DELETE") {
       setReadings(remaining);
@@ -166,8 +146,8 @@ export default function Dashboard() {
             <div aria-live="polite">
               <div className="day-nav">
                 <h2>{date === today ? "Today" : selectedDay.toLocaleDateString("en-US", { weekday: "long" })}</h2>
-                <button aria-label="Previous day" onClick={() => changeDay(-1)}><ChevronLeft size={17} /></button>
-                <button aria-label="Next day" onClick={() => changeDay(1)} disabled={date === today}><ChevronRight size={17} /></button>
+                <button aria-label="Previous day" onClick={() => selectDate(shiftDay(date, -1))} disabled={date === "0001-01-01"}><ChevronLeft size={17} /></button>
+                <button aria-label="Next day" onClick={() => selectDate(shiftDay(date, 1))} disabled={date === today}><ChevronRight size={17} /></button>
               </div>
               <p>{selectedDay.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p>
             </div>

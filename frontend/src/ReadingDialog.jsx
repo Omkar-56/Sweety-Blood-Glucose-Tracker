@@ -47,7 +47,7 @@ export default function ReadingDialog({ method, reading, slot, slots, date, toda
     try {
       await onSave(fields);
     } catch (err) {
-      setError(err instanceof TypeError ? "Couldn’t reach Sweety. Please try again." : err.message);
+      setError(err.response?.data?.message || "Couldn’t reach Sweety. Please try again.");
       setSaving(false);
     }
   }
