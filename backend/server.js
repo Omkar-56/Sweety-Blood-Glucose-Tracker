@@ -2,6 +2,7 @@ import express from "express";
 import pool from "./db/db.js";
 import authRoutes from "./routes/auth.js";
 import readingRoutes from "./routes/readings.js";
+import reportRoutes from "./routes/reports.js";
 
 const app = express();
 
@@ -32,6 +33,7 @@ app.get("/test-db", async (req, res) => {
 
 app.use("/api", authRoutes);
 app.use("/api/readings", readingRoutes);
+app.use("/api/reports", reportRoutes);
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
