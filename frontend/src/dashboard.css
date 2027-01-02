@@ -1,5 +1,4 @@
 .dashboard-page {
-  --page-gutter: clamp(1rem, 5vw, 5rem);
   --muted: #536c60;
   min-height: 100svh;
   background: linear-gradient(120deg, #fdfbf2, #f8f9ed 51%, #e6f5e8);
@@ -14,10 +13,6 @@
   background: url("/matcha-hills.svg") right bottom / 68% 100% no-repeat;
   mask-image: linear-gradient(110deg, transparent 47%, black);
   opacity: .43;
-}
-.dashboard-page .site-header, .journal {
-  width: min(100% - 2 * var(--page-gutter), 1120px);
-  margin-inline: auto;
 }
 .dashboard-page .site-header {
   min-height: 5.6rem;
@@ -277,7 +272,6 @@ body:has(.reading-modal[open]) { overflow: hidden; }
 }
 
 @media (width < 1080px) {
-  .dashboard-page { --page-gutter: 3.5vw; }
   .journal-layout { grid-template-columns: 1.5fr 1fr; }
   .day-panel, .month-panel, .report-panel { padding-inline: 1.25rem; }
   .slot-row { grid-template-columns: auto 1fr 6.4rem 5rem; gap: .6rem; }
@@ -295,7 +289,6 @@ body:has(.reading-modal[open]) { overflow: hidden; }
   .month-grid { row-gap: 0; }
 }
 @media (width < 870px) {
-  .dashboard-page { --page-gutter: max(1rem, 5vw); }
   .dashboard-page::before { background-size: 110% 85%; }
   .dashboard-page .site-header { min-height: 4.8rem; }
   .journal { max-width: 600px; padding-top: 2rem; }

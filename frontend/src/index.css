@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  --page-gutter: clamp(1rem, 5vw, 5rem);
   --ink: oklch(29% .047 160);
   --leaf: oklch(48% .087 154);
   --primary: oklch(43% .082 157);
@@ -19,13 +20,15 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.site-header, .hero-layout {
-  width: min(100% - var(--page-gutter) * 2, 1320px);
+.site-header, .hero-layout, .journal {
+  width: min(100% - 2 * var(--page-gutter), 1120px);
+  margin-inline: auto;
 }
 
 /* Page and header */
 .sweety-page {
-  --page-gutter: clamp(1.25rem, 6vw, 6.5rem);
+  display: grid;
+  grid-template-rows: auto 1fr;
   isolation: isolate;
   min-height: 100svh;
   background: linear-gradient(#d8f2e8, #fffcec 36%, #fff9df);
@@ -37,7 +40,6 @@ body {
   justify-content: space-between;
   align-items: center;
   min-height: 104px;
-  margin-inline: auto;
   display: flex;
   position: relative;
 }
@@ -61,26 +63,16 @@ body {
 .header-login:hover { color: var(--leaf); }
 
 /* Hero */
-.hero-layout, .sweety-page:not(.auth-page) .site-header {
-  display: grid;
-  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
-  gap: clamp(1rem, 5vw, 5rem);
-}
-.sweety-page .wordmark { justify-self: start; }
-.sweety-page:not(.auth-page) .header-login {
-  justify-self: end;
-  /* The card ends 9.5% inside the video, which is at most 620px wide. */
-  margin-right: max(9.5%, 50% - 251px);
-}
 .hero-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: min(8vw, 7.5rem);
   z-index: 1;
   align-items: center;
-  min-height: calc(100svh - 128px);
-  margin: 0 auto;
-  padding: 1.3rem 0 clamp(2.5rem, 100svh - 680px, 4.5rem);
+  padding-block: 1rem clamp(1rem, 100svh - 700px, 6rem);
   position: relative;
 }
-.hero-copy { max-width: 610px; padding-block: 2.8rem; }
+.hero-copy { max-width: 610px; }
 .hero-copy h1 {
   max-width: 11ch;
   font-family: var(--font-display);
@@ -95,7 +87,7 @@ body {
 .hero-description {
   color: oklch(0.45 0.035 158);
   text-wrap: pretty;
-  max-width: 490px;
+  max-width: 445px;
   font-size: clamp(1rem, 1.32vw, 1.13rem);
   line-height: 1.78;
 }
@@ -152,8 +144,11 @@ a:focus-visible, button:focus-visible { outline: 3px solid oklch(58% .09 153); o
 /* The demo and the surrounding landscape share a 600 × 560 scene. */
 .hero-video, .auth-landscape {
   position: relative;
-  width: min(100%, 620px);
-  margin: auto;
+  z-index: -1;
+  /* The card occupies the middle 81% of the video. Align its edge with Log In. */
+  width: min(100% / .81, 620px, max(420px, 85svh));
+  justify-self: end;
+  translate: 9.5%;
   aspect-ratio: 15 / 14;
 }
 .hero-video::before, .auth-landscape::before {
@@ -190,7 +185,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid oklch(58% .09 153); o
 .hero-video button:focus-visible { outline-color: white; }
 
 /* Login and signup */
-.auth-landscape::before { translate: 0 clamp(3rem, 32rem - 32vw, 12rem); }
 .auth-panel {
   width: min(100%, 450px);
   color: oklch(0.43 0.035 158);
@@ -239,7 +233,15 @@ a:focus-visible, button:focus-visible { outline: 3px solid oklch(58% .09 153); o
 .auth-panel .cta-primary { margin-top: 0.4rem; }
 .auth-panel .cta-primary:disabled { opacity: 0.75; cursor: wait; }
 .auth-error { color: #a03437; font-size: 0.9rem; }
-.auth-switch { text-align: center; font-size: 0.9rem; }
+.auth-switch {
+  width: fit-content;
+  margin-inline: auto;
+  text-align: center;
+  font-size: 0.9rem;
+  background: #fffcec;
+  border-radius: 1rem;
+  box-shadow: 0 0 0 0.5rem #fffcec;
+}
 .auth-switch a { color: var(--primary); font-weight: 700; text-underline-offset: 3px; }
 .auth-switch a:hover { text-decoration: underline; }
 
@@ -262,23 +264,27 @@ a:focus-visible, button:focus-visible { outline: 3px solid oklch(58% .09 153); o
 }
 
 /* Responsive layout */
-@media (width <= 1050px) {
-  .hero-layout, .sweety-page:not(.auth-page) .site-header { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 1rem; }
+@media (870px <= width < 1080px) {
+  :root { --page-gutter: 3.5vw; }
+}
+
+@media (width > 820px) and (height <= 790px) {
+  .sweety-page .site-header { min-height: 4.75rem; }
+  .auth-panel form { gap: 0.8rem; margin-block: 1.25rem 1rem; }
 }
 
 @media (820px < width <= 1180px) {
-  .hero-copy { padding: 0 0 6rem; }
+  .hero-copy { padding-bottom: 3rem; }
   .hero-copy h1 { font-size: 6.2vw; }
-  .hero-video { top: 2.5rem; }
+  .hero-video, .auth-landscape { top: 1rem; }
 }
 
 @media (width <= 820px) {
-  .sweety-page:not(.auth-page) .site-header { display: flex; }
-  .sweety-page:not(.auth-page) .header-login { margin-right: 0; }
+  .hero-video { width: min(100%, clamp(280px, 100svh - 540px, 620px)); justify-self: center; translate: none; }
   .hero-video::before { mask-image: linear-gradient(transparent 4%, black 18%); }
   .auth-landscape { display: none; }
   .auth-panel { margin-inline: auto; }
-  .auth-page { --landscape-height: clamp(115px, 20svh, 185px); }
+  .auth-page { --landscape-height: clamp(80px, 16svh, 185px); }
   .auth-page::before {
     content: "";
     position: absolute;
@@ -287,23 +293,22 @@ a:focus-visible, button:focus-visible { outline: 3px solid oklch(58% .09 153); o
     background: url("/demo-hills.svg") 57% 34% / 660% 400% no-repeat;
     mask-image: linear-gradient(transparent, black 48%);
   }
-  .auth-page .hero-layout { padding: clamp(1.5rem, 23svh - 8rem, 9rem) 0 var(--landscape-height); }
+  .auth-page .hero-layout { padding: 1rem 0 var(--landscape-height); }
   .site-header { min-height: 86px; }
-  .hero-layout { grid-template-columns: 1fr; gap: 3rem; min-height: auto; padding-top: 2.8rem; padding-bottom: 4.6rem; }
-  .hero-copy { max-width: 650px; padding: 0; }
+  .hero-layout { grid-template-columns: 1fr; align-content: center; gap: 2rem; padding-block: 1rem 2rem; }
+  .hero-copy { max-width: 650px; }
   .hero-copy h1 { max-width: 12ch; font-size: clamp(4rem, 10.4vw, 6.15rem); }
   .hero-description { max-width: 540px; }
 }
 
 @media (width <= 560px) {
+  .hero-video { width: min(100%, 41svh); }
   .auth-panel h1 { font-size: clamp(2.6rem, 12vw, 3.5rem); }
   .auth-panel form { margin-top: 1.5rem; gap: 1rem; }
-  .sweety-page { --page-gutter: 1.25rem; }
   .site-header { min-height: 76px; }
   .wordmark { gap: 0.48rem; font-size: 1.4rem; }
   .wordmark .brand-mark { width: 2.35rem; height: 2.35rem; }
   .header-login { font-size: 0.82rem; }
-  .hero-layout { gap: 2.5rem; padding: 2.1rem 0 3rem; }
   .hero-copy h1 { font-size: clamp(3.25rem, 14vw, 4.65rem); }
   .hero-description { font-size: 0.96rem; line-height: 1.7; }
   .hero-actions { gap: 0.55rem; margin-top: 1.55rem; }
@@ -314,6 +319,19 @@ a:focus-visible, button:focus-visible { outline: 3px solid oklch(58% .09 153); o
 }
 
 @media (width <= 370px) {
-  .sweety-page { --page-gutter: 1rem; }
   .hero-copy h1 { font-size: min(14vw, 3.12rem); }
+}
+
+@media (height <= 640px), (width <= 820px) and (height <= 780px) {
+  .sweety-page .site-header { min-height: 4rem; }
+  .auth-panel form { gap: 0.65rem; margin-block: 1rem; }
+  .auth-field input { height: 2.8rem; }
+}
+
+@media (width <= 820px) and (height <= 780px) {
+  .auth-page { --landscape-height: 12svh; }
+  .hero-layout { gap: 1rem; padding-block: 0.5rem 1.25rem; }
+  .hero-copy h1 { margin-bottom: 0.75rem; font-size: min(12vw, 3.25rem); }
+  .hero-actions, .hero-footnote { margin-top: 0.8rem; }
+  .hero-video { width: min(100%, max(280px, 100svh - 435px)); }
 }
