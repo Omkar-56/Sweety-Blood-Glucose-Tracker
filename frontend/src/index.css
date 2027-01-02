@@ -33,7 +33,7 @@ body {
   position: relative;
   overflow: hidden;
 }
-.sweety-page::before {
+.auth-page::before {
   content: "";
   position: absolute;
   inset: 0 0 0 max(0px, 50% - 10rem);
@@ -149,6 +149,49 @@ a:focus-visible, button:focus-visible { outline: 3px solid oklch(58% .09 153); o
   place-items: center;
   display: grid;
 }
+
+/* The demo and the surrounding landscape share a 600 × 560 scene. */
+.sweety-page:not(.auth-page) {
+  background: linear-gradient(#d8f2e8, #fffcec 36%, #fff9df);
+}
+.hero-video {
+  position: relative;
+  width: min(100%, 620px);
+  margin: auto;
+  aspect-ratio: 15 / 14;
+}
+.hero-video::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -50% -300% -150% -400%;
+  background: url("/demo-hills.svg") center / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, black 17%);
+  pointer-events: none;
+}
+.hero-video video {
+  width: 100%;
+  mask-image: linear-gradient(to right, transparent, black 5% 95%, transparent),
+              linear-gradient(transparent, black 5% 88%, transparent 98%);
+  mask-composite: intersect;
+}
+.hero-video button {
+  position: absolute;
+  top: 95%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 42px;
+  aspect-ratio: 1;
+  color: white;
+  background: #073829a6;
+  border: 1px solid #ffffff8c;
+  border-radius: 50%;
+  transition: background-color 180ms;
+}
+.hero-video button:hover { background: #083d30; }
+.hero-video button:focus-visible { outline-color: white; }
 
 /* Sample readings card */
 .visual-stage { place-items: center; min-width: 0; display: grid; position: relative; }
@@ -455,15 +498,20 @@ a:focus-visible, button:focus-visible { outline: 3px solid oklch(58% .09 153); o
 /* Responsive layout */
 @media (width <= 1050px) {
   .hero-layout { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); gap: 1rem; }
-  .hero-copy h1 { font-size: clamp(3.55rem, 6.6vw, 5.2rem); }
   .preview-card { padding-inline: 1.25rem; }
 }
 
+@media (820px < width <= 1180px) {
+  .hero-copy { padding: 0 0 6rem; }
+  .hero-copy h1 { font-size: 6.2vw; }
+  .hero-video { top: 2.5rem; }
+}
+
 @media (width <= 820px) {
+  .hero-video::before { mask-image: linear-gradient(transparent 4%, black 18%); }
   .auth-page .visual-stage { display: none; }
   .auth-panel { margin-inline: auto; }
-  .sweety-page::before { inset: auto -4rem 0 -9rem; height: 720px; mask-image: none; }
-  .auth-page::before { height: 40%; opacity: 0.6; mask-image: linear-gradient(transparent, black 75%); }
+  .auth-page::before { inset: auto -4rem 0 -9rem; height: 40%; opacity: 0.6; mask-image: linear-gradient(transparent, black 75%); }
   .auth-page .hero-layout { padding-top: clamp(1.5rem, 23svh - 8rem, 9rem); }
   .site-header { min-height: 86px; }
   .hero-layout { grid-template-columns: 1fr; gap: 3rem; min-height: auto; padding-top: 2.8rem; padding-bottom: 4.6rem; }

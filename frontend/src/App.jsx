@@ -4,6 +4,7 @@ import api, { clearSession } from "./api";
 import { dateKey } from "./readings";
 import AuthForm from "./AuthForm";
 import Dashboard from "./Dashboard";
+import HeroVideo from "./HeroVideo";
 import Reports from "./Reports";
 import ReadingPreview from "./ReadingPreview";
 
@@ -123,7 +124,7 @@ export default function App() {
 
       <div className="hero-layout">
         {isAuthPage ? <AuthForm isSignup={path === "/signup"} /> : <Home loggedIn={loggedIn} />}
-        <ReadingPreview />
+        {isAuthPage ? <ReadingPreview /> : <HeroVideo />}
       </div>
     </main>
   );
