@@ -1,8 +1,10 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Activity, ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import api from "./api";
 import { shiftDay, slots } from "./readings";
 import "./reports.css";
+
+const MonthlyChart = lazy(() => import("./MonthlyChart"));
 
 function formatDay(date, year = true) {
   return new Date(date + "T12:00:00").toLocaleDateString("en-GB", {
@@ -29,27 +31,30 @@ function Summary({ report }) {
   );
 }
 
-function Report({ type, title, date }) {
+function useReport(type, date) {
   const [report, setReport] = useState(null);
   const [error, setError] = useState("");
-  const daily = type === "daily";
-
-  async function loadReport(signal) {
-    setError("");
-    try {
-      const { data } = await api.get(`/reports/${type}`, { params: { date }, signal });
-      setReport(data);
-    } catch (err) {
-      if (!signal?.aborted) setError(err.response?.data?.message || "Couldn’t load this report.");
-    }
-  }
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
-    loadReport(controller.signal);
-    return () => controller.abort();
-  }, [date, type]);
+    setReport(null);
+    setError("");
 
+    api.get(`/reports/${type}`, { params: { date }, signal: controller.signal })
+      .then(({ data }) => setReport(data))
+      .catch(err => {
+        if (!controller.signal.aborted) setError(err.response?.data?.message || "Couldn’t load this report.");
+      });
+
+    return () => controller.abort();
+  }, [date, type, attempt]);
+
+  return { report, error, retry: () => setAttempt(value => value + 1) };
+}
+
+function Report({ type, title, date, report, error, retry }) {
+  const daily = type === "daily";
   return (
     <section className={`report-panel ${type}`} aria-label={title}>
       <div className="report-heading">
@@ -64,7 +69,7 @@ function Report({ type, title, date }) {
         </p>
       )}
 
-      {error && <p role="alert" className="report-message">{error} <button onClick={() => loadReport()}>Try again</button></p>}
+      {error && <p role="alert" className="report-message">{error} <button onClick={retry}>Try again</button></p>}
       {!report && !error && <p className="report-message" role="status">Loading report…</p>}
       {report?.count === 0 && (
         <div className="report-message">
@@ -93,6 +98,10 @@ function Report({ type, title, date }) {
 }
 
 export default function Reports({ date, today, onDateChange }) {
+  const daily = useReport("daily", date);
+  const monthToDate = useReport("month-to-date", date);
+  const monthly = useReport("monthly", date);
+
   useEffect(() => {
     document.title = "My reports | Sweety";
   }, []);
@@ -116,11 +125,13 @@ export default function Reports({ date, today, onDateChange }) {
         </div>
       </div>
 
-      {/* Reset all three reports when the selected date changes. */}
-      <div className="report-layout" key={date}>
-        <Report type="daily" title="Daily" date={date} />
-        <Report type="month-to-date" title="Month-to-date" date={date} />
-        <Report type="monthly" title="Monthly" date={date} />
+      <div className="report-layout">
+        <Report type="daily" title="Daily" date={date} {...daily} />
+        <Report type="month-to-date" title="Month-to-date" {...monthToDate} />
+        <Report type="monthly" title="Monthly" {...monthly} />
+        <Suspense fallback={<p role="status">Loading chart…</p>}>
+          <MonthlyChart monthly={monthly} monthToDate={monthToDate} />
+        </Suspense>
       </div>
     </div>
   );

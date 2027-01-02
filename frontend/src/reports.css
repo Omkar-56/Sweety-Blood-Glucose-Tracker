@@ -77,6 +77,52 @@
 .report-message a { margin-top: 1.1rem; color: var(--primary); }
 .report-message button { text-decoration: underline; color: var(--primary); }
 
+/* Monthly line chart */
+.trend-panel { grid-column: 1 / -1; min-width: 0; }
+.trend-panel .report-heading { flex-wrap: wrap; gap: 1rem; }
+.trend-switch {
+  display: flex;
+  padding: .25rem;
+  border-radius: 2rem;
+  background: #edf4e9;
+}
+.trend-switch button {
+  padding: .65rem 1rem;
+  border-radius: 2rem;
+  color: var(--primary);
+  font-weight: 600;
+  font-size: .87rem;
+}
+.trend-switch button:hover { background: #deeddb; }
+.trend-switch button[aria-pressed="true"] { color: white; background: var(--primary); }
+.trend-plot { height: 16rem; margin-top: 1.6rem; font-size: .78rem; }
+.trend-plot .recharts-cartesian-axis-tick-value { fill: var(--muted); }
+.trend-tooltip {
+  border-radius: 1rem;
+  background: #fffef8;
+  box-shadow: 0 6px 20px #173c2620;
+  border: 1px solid var(--line);
+  padding: .8rem 1rem;
+  font-size: .82rem;
+  font-variant-numeric: tabular-nums;
+}
+.trend-tooltip p { display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); }
+.trend-tooltip p:first-of-type {
+  color: var(--primary);
+  padding: .2rem 0 .4rem;
+  margin-bottom: .4rem;
+  border-bottom: 1px solid var(--line);
+}
+.trend-note { color: var(--muted); font-size: .8rem; text-align: center; margin-top: .75rem; }
+.trend-note::before {
+  content: "";
+  display: inline-block;
+  width: 1.6rem;
+  margin-right: .55rem;
+  vertical-align: middle;
+  border-top: 2px dashed #77a88a;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .report-layout { animation: arrive 350ms var(--arrival) backwards; }
 }
@@ -100,6 +146,11 @@
   .reports .journal-title { flex-wrap: wrap; gap: 1rem .5rem; }
 }
 @media (width <= 560px) {
+  .trend-plot { height: 13rem; font-size: .7rem; }
+  .trend-switch { width: 100%; }
+  .trend-switch button { flex: 1; padding: .65rem .2rem; font-size: .8rem; }
+  .trend-tooltip { font-size: .74rem; padding: .6rem .8rem; }
+  .trend-note { font-size: .73rem; }
   .report-picker { gap: .15rem; padding: .2rem; }
   .report-picker input { font-size: .85rem; }
   .report-picker input::-webkit-calendar-picker-indicator { margin-left: .15rem; }
